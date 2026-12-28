@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>Study Abroad Planner</title>
+<style>
+:root{--bg:#f5f3ee;--card:#fffefa;--ink:#26332f;--muted:#78827b;--green:#557b68;--mint:#e6eee8;--line:#e8e6df;--gold:#d6a94d;--rose:#f4e7e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{font-size:13px;letter-spacing:.12em;color:var(--green);font-weight:700}.today{font-size:13px;color:var(--muted)}
+h1{font-size:clamp(25px,4vw,38px);margin:5px 0 4px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 5px 20px #26332f08}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sectionhead h2{font-size:17px;margin:0}.pill{background:var(--mint);color:var(--green);padding:6px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.progressline{height:8px;background:#edf0eb;border-radius:20px;overflow:hidden;margin:12px 0 6px}.bar{height:100%;background:var(--green);width:0%;transition:width .2s}.progressmeta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.task{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{appearance:none;width:19px;height:19px;border:1.5px solid #b9c4ba;border-radius:6px;margin:1px 0 0;flex:none;cursor:pointer}.task input:checked{background:var(--green);border-color:var(--green)}.task input:checked:after{content:"✓";display:block;color:white;text-align:center;font-size:13px;line-height:17px}.taskmain{flex:1;min-width:0}.tasktitle{font-size:14px;font-weight:600}.taskdone .tasktitle{text-decoration:line-through;color:#9aa39c}.taskdesc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}.tag{font-size:10px;border-radius:20px;padding:4px 7px;background:#f2f0ea;color:#777;white-space:nowrap}
+.sidecard{margin-bottom:16px}.big{font-size:30px;font-weight:750;letter-spacing:-.04em}.small{font-size:12px;color:var(--muted)}.goal{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.goal:last-child{border:0}.goal strong{color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}button.primary{background:var(--green);border-color:var(--green);color:white}button:hover{filter:brightness(.97)}
+.note{background:#f8f5ec;border-radius:14px;padding:13px;font-size:12px;line-height:1.6;color:#6e6757;margin-top:15px}
+.nav{display:flex;align-items:center;gap:8px}.nav button{padding:7px 10px}.dateinput{border:1px solid var(--line);border-radius:10px;padding:8px;background:white;color:var(--ink);font:inherit}
+.addrow{display:flex;gap:8px;margin-top:14px}.addrow input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px}
+.footer{text-align:center;color:#9aa39c;font-size:11px;margin-top:22px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:18px 13px 40px}.top{align-items:flex-start}.card{padding:17px}}
+
+.cloudbox{background:#eef4ef;border:1px solid #d9e5da;border-radius:16px;padding:16px;margin:18px 0}
+.cloudbox h2{font-size:16px;margin:0 0 8px}.cloudgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloudbox input{width:100%;min-width:0;border:1px solid #d5ddd5;border-radius:9px;padding:10px;font:inherit;font-size:13px;background:white}.cloudactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.cloudstatus{font-size:12px;color:#52675a;margin-top:8px;line-height:1.5}.cloudhint{font-size:11px;color:#68766c;line-height:1.5;margin-top:8px}
+@media(max-width:560px){.cloudgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">MY STUDY ABROAD JOURNAL</div><div class="today" id="todayLabel"></div></div>
+  <h1>今日の一歩を、留学につなげる。</h1>
+  <div class="sub">Bryn Mawr留学に向けた学習・準備ダッシュボード</div>
+  <section class="cloudbox">
+    <h2>☁ 端末間の同期設定</h2>
+    <div class="cloudgrid">
+      <input id="projectUrl" type="url" value="" aria-label="Supabase Project URL" placeholder="Project URL">
+      <input id="publishableKey" type="password" autocomplete="off" aria-label="Supabase Publishable key" placeholder="sb_publishable_... を貼り付け">
+      <input id="authEmail" type="email" autocomplete="email" aria-label="メールアドレス" placeholder="メールアドレス">
+      <input id="authPassword" type="password" autocomplete="current-password" aria-label="パスワード" placeholder="パスワード（6文字以上）">
+    </div>
+    <div class="cloudactions">
+      <button class="primary" id="configureCloud">接続情報を保存</button>
+      <button id="signUp">新規登録</button>
+      <button id="signIn">ログイン</button>
+      <button id="signOut">ログアウト</button>
+    </div>
+    <div class="cloudstatus" id="cloudStatus">未接続：Project URLと公開可能なキーを入力して「接続情報を保存」を押してください。</div>
+    <div class="cloudhint">公開可能なキー（sb_publishable_）だけを使用します。secret / service_roleキーは入力しないでください。同じメールアドレスで各端末からログインすると同期できます。</div>
+  </section>
+  <div class="grid" style="margin-top:22px">
+    <main class="card">
+      <div class="sectionhead">
+        <h2>今日やること</h2>
+        <div class="nav"><button id="prev">‹</button><input class="dateinput" id="datePicker" type="date"><button id="next">›</button></div>
+      </div>
+      <div class="progressmeta"><span id="progressText">0 / 0 完了</span><strong id="percent">0%</strong></div>
+      <div class="progressline"><div class="bar" id="bar"></div></div>
+      <div id="tasks"></div>
+      <div class="addrow"><input id="newTask" placeholder="今日のタスクを追加…"><button class="primary" id="add">追加</button></div>
+      <div class="actions"><button id="reset">この日のチェックをリセット</button><button id="export">データを書き出す</button></div>
+    </main>
+    <aside>
+      <section class="card sidecard">
+        <div class="sectionhead"><h2>IELTSまで</h2><span class="pill">目標 Overall 7.0</span></div>
+        <div class="big" id="countdown">—</div><div class="small" id="nextExam">次の受験予定：2026年12月27日</div>
+        <div class="note">受験予定日は計画上の目安です。12月27日の初回以外は、予約前の仮日程。公式日程・空席を確認してから確定してね。</div>
+      </section>
+      <section class="card sidecard">
+        <div class="sectionhead"><h2>大きな目標</h2><span class="pill">2027</span></div>
+        <div class="goal"><span>12月27日</span><strong>IELTS 初回受験</strong></div>
+        <div class="goal"><span>3〜6月</span><strong>6.0〜6.5を目指す</strong></div>
+        <div class="goal"><span>7〜8月</span><strong>Overall 7.0を目標</strong></div>
+        <div class="goal"><span>9月</span><strong>予備受験・最終調整</strong></div>
+        <div class="goal"><span>〜10月</span><strong>学内選考の準備・確認</strong></div>
+      </section>
+      <section class="card">
+        <div class="sectionhead"><h2>今のフェーズ</h2></div>
+        <div id="phase" style="font-size:14px;font-weight:650"></div>
+        <div id="phaseDesc" class="small" style="line-height:1.7;margin-top:7px"></div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">チェック状況はこのブラウザにも保存されます。ログインするとクラウドにも同期されます。</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const start = new Date('2026-12-21T12:00:00');
+const examDates = [
+  {date:'2026-12-27',label:'初回受験（確定）',fixed:true},
+  {date:'2027-03-20',label:'第2回（仮）'},
+  {date:'2027-06-19',label:'第3回（仮）'},
+  {date:'2027-07-31',label:'第4回（仮）'},
+  {date:'2027-09-11',label:'予備受験（仮）'}
+];
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>new Date(s+'T12:00:00');
+let selected=dateKey(new Date());
+if(selected<'2026-12-21') selected='2026-12-21';
+const storeKey='studyAbroadPlanner_v1';
+let saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
+let sb=null, cloudUser=null, cloudBusy=false;
+const cloudStatus=document.getElementById('cloudStatus');
+function status(msg){cloudStatus.textContent=msg}
+function getClient(){const url=document.getElementById('projectUrl').value.trim();const key=document.getElementById('publishableKey').value.trim();if(!url||!key)throw new Error('Project URLと公開可能なキーを入力してください。');if(!key.startsWith('sb_publishable_'))throw new Error('sb_publishable_ から始まる公開可能なキーを使ってください。');localStorage.setItem('studyPlannerProjectUrl',url);localStorage.setItem('studyPlannerPublishableKey',key);sb=window.supabase.createClient(url,key);return sb}
+function getTasksPayload(tasks){return tasks.map((t,i)=>({user_id:cloudUser.id,title:t.title,details:t.desc||null,task_date:selected,start_time:null,end_time:null,category:t.tag||'自分用',is_completed:!!t.done,sort_order:i}));}
+async function pushSelectedDate(){if(!sb||!cloudUser||cloudBusy)return;cloudBusy=true;try{const del=await sb.from('study_tasks').delete().eq('user_id',cloudUser.id).eq('task_date',selected);if(del.error)throw del.error;const tasks=taskData(selected);if(tasks.length){const ins=await sb.from('study_tasks').insert(getTasksPayload(tasks));if(ins.error)throw ins.error;}status('同期済み：'+selected+' の予定をクラウドに保存しました。');}catch(e){status('同期エラー：'+(e.message||e)+'。テーブルとRLS設定を確認してください。');}finally{cloudBusy=false;}}
+async function loadSelectedDate(){if(!sb||!cloudUser)return;try{const q=await sb.from('study_tasks').select('title,details,category,is_completed,sort_order').eq('user_id',cloudUser.id).eq('task_date',selected).order('sort_order');if(q.error)throw q.error;if(q.data&&q.data.length){saved[selected]=q.data.map((r,i)=>({id:selected+'_cloud_'+i,title:r.title,desc:r.details||'',tag:r.category||'自分用',done:r.is_completed}));save();}else{await pushSelectedDate();}render();status('同期済み：'+selected+' を読み込みました。');}catch(e){status('読み込みエラー：'+(e.message||e));}}
+async function afterLogin(){const u=await sb.auth.getUser();if(u.error)throw u.error;cloudUser=u.data.user;if(!cloudUser){status('未ログインです。メールアドレスとパスワードでログインしてください。');return;}const count=await sb.from('study_tasks').select('id',{count:'exact',head:true}).eq('user_id',cloudUser.id);if(count.error)throw count.error;const migratedKey='studyPlannerMigrated_'+cloudUser.id;if(!localStorage.getItem(migratedKey)&&count.count===0){for(const day of Object.keys(saved)){const tasks=saved[day];if(!tasks.length)continue;const rows=tasks.map((t,i)=>({user_id:cloudUser.id,title:t.title,details:t.desc||null,task_date:day,category:t.tag||'自分用',is_completed:!!t.done,sort_order:i}));const ins=await sb.from('study_tasks').insert(rows);if(ins.error)throw ins.error;}localStorage.setItem(migratedKey,'yes');}status('ログイン中：'+cloudUser.email+'。予定を同期しています…');await loadSelectedDate();}
+
+const initial={
+ '2026-12-21':[['IELTS','初回受験に向けて、Listening / Readingを短時間ずつ確認','IELTS'],['大学','7科目の試験範囲・試験日を一覧にする','大学'],['レポート','3000字レポートのテーマ・資料を確認する','レポート']],
+ '2026-12-22':[['大学','試験科目A・Bの範囲を確認し、要点をまとめる','大学'],['レポート','3000字レポートの資料を集める','レポート'],['IELTS','Writing Task 1を1題、時間を測って書く','IELTS']],
+ '2026-12-23':[['大学','試験科目Cの重要語句・論点を整理する','大学'],['レポート','3000字レポートの構成案を作る','レポート'],['IELTS','Listeningを1セット解き、間違いを確認','IELTS']],
+ '2026-12-24':[['大学','試験科目Dの範囲を確認する','大学'],['レポート','3000字レポートを書き始める','レポート'],['IELTS','Readingを1パッセージ解く','IELTS']],
+ '2026-12-25':[['大学','試験科目E・Fの範囲を確認する','大学'],['レポート','3000字レポートを進める','レポート'],['IELTS','Speaking Part 1・2を練習する','IELTS']],
+ '2026-12-26':[['大学','試験科目Gの範囲を確認する','大学'],['IELTS','本番形式の軽い最終確認。夜は早めに休む','IELTS']],
+ '2026-12-27':[['IELTS','IELTS Academic 初回受験','IELTS'],['振り返り','難しかった問題・時間配分をメモする','振り返り']],
+ '2026-12-28':[['大学','7科目の学習優先順位を決める','大学'],['レポート','3000字レポートの構成を整える','レポート']],
+ '2026-12-29':[['大学','試験科目Aを90分復習','大学'],['大学','試験科目Bを90分復習','大学'],['レポート','3000字レポートの資料・構成を固める','レポート'],['レポート','3000字レポートを書く','レポート']],
+ '2026-12-30':[['大学','試験科目Cを90分復習','大学'],['大学','試験科目Dを90分復習','大学'],['レポート','3000字レポートを書く','レポート'],['レポート','3000字レポートを書く・推敲','レポート']],
+ '2026-12-31':[['大学','試験科目Eを90分復習','大学'],['大学','試験科目Fを90分復習','大学'],['レポート','3000字レポートを進める','レポート'],['レポート','1000〜2000字レポート①の構成案','レポート']],
+ '2027-01-01':[['休み','おばあちゃんの家へ。勉強はお休み！','休み']],
+ '2027-01-02':[['休み','おばあちゃんの家へ。勉強はお休み！','休み']],
+ '2027-01-03':[['大学','試験科目Gを90分復習','大学'],['大学','科目A・Bの確認問題を解く','大学'],['レポート','3000字レポートを仕上げる','レポート'],['レポート','レポート①を書き始める','レポート']],
+ '2027-01-04':[['大学','科目C・Dの確認問題を解く','大学'],['大学','科目E・F・Gの要点を確認','大学'],['レポート','レポート①を仕上げる','レポート'],['計画','1月5日以降の学習計画を調整する','大学']]
+};
+function taskData(day){
+ if(saved[day]) return saved[day];
+ if(initial[day]) return initial[day].map((x,i)=>({id:day+'_'+i,title:x[1],tag:x[2],done:false}));
+ const d=parse(day), y=d.getFullYear(), m=d.getMonth()+1, dow=d.getDay();
+ let arr=[];
+ if(day>='2027-01-05'&&day<='2027-01-25'){
+   if(dow===0||dow===6) arr=[['大学','試験科目を90分復習・確認問題を解く','大学'],['大学','別の試験科目を90分復習','大学'],['レポート','レポートを90分進める','レポート'],['IELTS','単語・Listeningなどを60分','IELTS']];
+   else arr=[['大学','試験科目を50分復習','大学'],['大学','別の試験科目を50分復習','大学'],['レポート','レポートを50分進める','レポート'],['IELTS','単語・Listeningなどを20分','IELTS']];
+   if(day>='2027-01-18') arr.push(['大学','試験直前チェック：暗記・苦手箇所','大学']);
+ } else if(day>='2027-01-26'&&day<='2027-02-01'){
+   arr=[['大学','当日の試験・翌日の試験範囲を確認','大学'],['休み','睡眠と食事を優先する','休み']];
+ } else if(y===2027&&m<=3){
+   arr=[['IELTS','語彙・文法を30分','IELTS'],['IELTS','Listening / Readingを交互に練習','IELTS'],['IELTS','WritingまたはSpeakingを練習','IELTS'],['大学','授業・課題をその日のうちに整理','大学']];
+ } else if(y===2027&&m<=6){
+   arr=[['IELTS','Reading / Listeningの時間制限演習','IELTS'],['IELTS','Writing Task 1・2のどちらかを書く','IELTS'],['IELTS','Speaking録音・振り返り','IELTS'],['大学','授業・課題・GPAを確認','大学']];
+ } else if(y===2027&&m<=8){
+   arr=[['IELTS','本番形式のReading / Listening演習','IELTS'],['IELTS','Writingを時間内に完成させる','IELTS'],['IELTS','Speaking模擬練習','IELTS'],['留学準備','津田の募集要項・必要書類を確認','留学']];
+ } else if(y===2027&&m===9){
+   arr=[['IELTS','弱点分野を重点的に復習','IELTS'],['留学準備','学内選考の提出物・期限を確認','留学'],['留学準備','志望理由・学習計画を整理','留学']];
+ } else if(y===2027&&m>=10){
+   arr=[['留学準備','津田の国際センターから最新情報を確認','留学'],['留学準備','必要書類・手続きの進捗を確認','留学'],['大学','授業・課題を進める','大学']];
+ } else arr=[['計画','今日の優先タスクを決める','計画']];
+ return arr.map((x,i)=>({id:day+'_'+i,title:x[1],tag:x[2],done:false}));
+}
+function save(){localStorage.setItem(storeKey,JSON.stringify(saved))}
+function render(){
+ const d=parse(selected); document.getElementById('datePicker').value=selected;
+ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+ const tasks=taskData(selected); const root=document.getElementById('tasks');root.innerHTML='';
+ tasks.forEach((t,i)=>{
+  const row=document.createElement('div');row.className='task'+(t.done?' taskdone':'');
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label',t.title);
+  cb.onchange=()=>{t.done=cb.checked;saved[selected]=tasks;save();render();pushSelectedDate()};
+  const main=document.createElement('div');main.className='taskmain';
+  const title=document.createElement('div');title.className='tasktitle';title.textContent=t.title;
+  const desc=document.createElement('div');desc.className='taskdesc';desc.textContent=t.desc||'';
+  main.append(title);if(t.desc)main.append(desc);
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=t.tag||'自分用';
+  row.append(cb,main,tag);root.append(row);
+ });
+ const done=tasks.filter(t=>t.done).length,p=tasks.length?Math.round(done/tasks.length*100):0;
+ document.getElementById('progressText').textContent=`${done} / ${tasks.length} 完了`;
+ document.getElementById('percent').textContent=p+'%';document.getElementById('bar').style.width=p+'%';
+ const next=examDates.find(e=>e.date>=dateKey(new Date()));
+ if(next){const days=Math.ceil((parse(next.date)-parse(dateKey(new Date())))/86400000);document.getElementById('countdown').textContent=days===0?'今日！':days+'日';document.getElementById('nextExam').textContent='次の受験予定：'+next.date.replaceAll('-','/')+'（'+next.label+'）';}
+ const phases=[
+ ['2026-12-21','2027-02-01','大学の試験・レポートを乗り切る','まずは7科目の試験と4本のレポートを優先。IELTSは無理のない範囲で続けよう。'],
+ ['2027-02-02','2027-03-31','IELTSの基礎固め','初回結果を分析し、語彙・文法・4技能の弱点を補強。3月の受験は準備状況を見て判断。'],
+ ['2027-04-01','2027-06-30','IELTS 6.5を目指す','時間を測った演習を増やし、WritingとSpeakingは添削・録音で改善。'],
+ ['2027-07-01','2027-08-31','IELTS 7.0の到達を目指す','本番形式の演習と弱点対策。出願に必要なスコア提出期限を大学に確認。'],
+ ['2027-09-01','2027-09-30','予備受験・学内選考の準備','必要なら再受験。志望理由、留学計画、必要書類を整える。'],
+ ['2027-10-01','2027-10-31','学内選考・手続きの確認','津田の国際センターの最新案内を最優先に、提出期限と要件を確認。']
+ ];
+ const phase=phases.find(x=>selected>=x[0]&&selected<=x[1]);
+ document.getElementById('phase').textContent=phase?phase[2]:'次のステップを確認しよう';
+ document.getElementById('phaseDesc').textContent=phase?phase[3]:'日々のタスクを少しずつ進めよう。';
+}
+document.getElementById('datePicker').addEventListener('change',e=>{if(e.target.value){selected=e.target.value;render();loadSelectedDate()}});
+document.getElementById('prev').onclick=()=>{let d=parse(selected);d.setDate(d.getDate()-1);selected=dateKey(d);render();loadSelectedDate()};
+document.getElementById('next').onclick=()=>{let d=parse(selected);d.setDate(d.getDate()+1);selected=dateKey(d);render();loadSelectedDate()};
+document.getElementById('add').onclick=()=>{const input=document.getElementById('newTask');const val=input.value.trim();if(!val)return;const a=taskData(selected);a.push({id:selected+'_custom_'+Date.now(),title:val,tag:'追加',done:false});saved[selected]=a;save();input.value='';render();pushSelectedDate()};
+document.getElementById('newTask').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('add').click()});
+document.getElementById('reset').onclick=()=>{if(confirm('この日のチェックをすべて外しますか？')){const a=taskData(selected).map(t=>({...t,done:false}));saved[selected]=a;save();render();pushSelectedDate()}};
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-abroad-progress.json';a.click();URL.revokeObjectURL(a.href)};
+
+document.getElementById('projectUrl').value=localStorage.getItem('studyPlannerProjectUrl')||'https://pkpiygcjjshsebpgtyxb.supabase.co';
+document.getElementById('configureCloud').onclick=()=>{try{getClient();status('接続情報を保存しました。次にメールアドレスとパスワードで新規登録またはログインしてください。');}catch(e){status(e.message)}};
+document.getElementById('signUp').onclick=async()=>{try{if(!sb)getClient();const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password)throw new Error('メールアドレスとパスワードを入力してください。');const r=await sb.auth.signUp({email,password});if(r.error)throw r.error;if(r.data.session){await afterLogin()}else{status('登録メールを確認してください。メール内の確認リンクを開いた後、この画面でログインしてください。');}}catch(e){status('登録エラー：'+(e.message||e))}};
+document.getElementById('signIn').onclick=async()=>{try{if(!sb)getClient();const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password)throw new Error('メールアドレスとパスワードを入力してください。');const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;await afterLogin();}catch(e){status('ログインエラー：'+(e.message||e))}};
+document.getElementById('signOut').onclick=async()=>{if(!sb)return;const r=await sb.auth.signOut();if(r.error){status(r.error.message);return;}cloudUser=null;status('ログアウトしました。端末内の表示データは残っています。')};
+const storedKey=localStorage.getItem('studyPlannerPublishableKey');if(storedKey)document.getElementById('publishableKey').value=storedKey;
+if(storedKey){try{getClient();sb.auth.getSession().then(async r=>{if(r.data.session)await afterLogin()}).catch(e=>status(e.message));}catch(e){status(e.message)}}
+render();
+</script>
+</body></html>
